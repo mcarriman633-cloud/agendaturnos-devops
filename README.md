@@ -38,3 +38,9 @@ Guardar las tres mediciones y los resultados de las solicitudes. El 404 de la ru
 El archivo .github/workflows/ci-cd.yml construye la imagen, la conserva como artefacto y valida el contenido y las rutas. Un push a main permite el despliegue simulado si las pruebas pasan. En un pull request se ejecutan build y test, pero no deploy. Los contenedores se eliminan al finalizar el trabajo en el runner.
 
 No se deben subir credenciales, archivos .env ni datos personales. El servicio está limitado a localhost y no se publica en internet.
+
+## Resultados del monitoreo local
+
+El servicio respondió correctamente durante las pruebas realizadas.
+Se generaron 20 solicitudes HTTP y se evaluó el consumo de CPU y
+memoria en tres condiciones diferentes.
