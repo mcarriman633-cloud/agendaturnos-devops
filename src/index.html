@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgendaTurnos | Portal de atención médica</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="wrap"><span class="brand">AgendaTurnos</span><span>Portal de atención ambulatoria</span></div></header>
+<main class="wrap">
+  <section class="intro"><div><h1>Solicita tu hora médica</h1><p>Consulta las especialidades y horarios disponibles de nuestro centro.</p></div><a class="status" href="verificacion.html">● Ver estado del servicio</a></section>
+  <section class="panel">
+    <h2>Especialidades y horarios</h2>
+    <p>Disponibilidad simulada para fines académicos.</p>
+    <table><thead><tr><th>Especialidad</th><th>Día</th><th>Horas disponibles</th></tr></thead>
+    <tbody><tr><td>Medicina general</td><td>Lunes</td><td>09:00 / 11:30</td></tr><tr><td>Pediatría</td><td>Martes</td><td>10:00 / 12:00</td></tr><tr><td>Dermatología</td><td>Miércoles</td><td>14:00 / 16:30</td></tr></tbody></table>
+  </section>
+  <section class="panel">
+    <h2>Solicitud de hora</h2>
+    <p>Formulario de demostración. No se envía ni se guarda información.</p>
+    <form><label for="especialidad">Especialidad</label><select id="especialidad"><option>Medicina general</option><option>Pediatría</option><option>Dermatología</option></select>
+    <label for="horario">Horario de referencia</label><select id="horario"><option>09:00</option><option>11:30</option><option>14:00</option></select>
+    <button type="button" disabled>Solicitar hora (demostración)</button></form>
+  </section>
+</main><footer>AgendaTurnos · Proyecto académico DevOps</footer>
+</body></html>

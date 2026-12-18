@@ -1,0 +1,85 @@
+name: CI/CD AgendaTurnos
+
+# Se valida cualquier push y también las solicitudes de integración.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  AGENDA_IMAGE: agendaturnos:${{ github.sha }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Construir imagen Docker
+        run: docker build -t "$AGENDA_IMAGE" .
+      # Guardamos la imagen para probar y desplegar exactamente esa versión.
+      - name: Guardar imagen
+        run: docker save "$AGENDA_IMAGE" -o imagen.tar
+      - name: Publicar imagen como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagen-agendaturnos
+          path: imagen.tar
+          retention-days: 3
+
+  test:
+    # No se inicia si falla la construcción de la imagen.
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: imagen-agendaturnos
+      - name: Cargar imagen y comprobar archivos
+        run: |
+          docker load -i imagen.tar
+          docker run --rm --entrypoint sh "$AGENDA_IMAGE" -c 'test -s /usr/share/nginx/html/index.html && test -s /usr/share/nginx/html/styles.css && test -s /usr/share/nginx/html/verificacion.html'
+      - name: Iniciar servicio de prueba
+        run: docker compose up -d --no-build --wait --wait-timeout 60
+      # curl -f falla si la respuesta HTTP es un error; grep comprueba el contenido.
+      - name: Probar página principal y verificación
+        run: |
+          curl -fsS http://localhost:8080/ | grep -F 'AgendaTurnos'
+          curl -fsS http://localhost:8080/verificacion.html | grep -F 'SERVICIO OPERATIVO'
+      - name: Registrar estado y logs
+        if: always()
+        run: |
+          docker compose ps
+          docker compose logs --no-color
+      - name: Limpiar entorno de prueba
+        if: always()
+        run: docker compose down
+
+  deploy:
+    # Solo se despliega un push a main si build y test terminaron correctamente.
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: imagen-agendaturnos
+      - name: Cargar imagen validada
+        run: docker load -i imagen.tar
+      - name: Desplegar en entorno simulado
+        run: docker compose up -d --no-build --wait --wait-timeout 60
+      - name: Comprobar estado y ruta de verificación
+        run: |
+          docker compose ps
+          curl -fsS http://localhost:8080/verificacion.html | grep -F 'SERVICIO OPERATIVO'
+      # Se conservan logs en Actions y se libera el entorno incluso ante errores.
+      - name: Registrar logs
+        if: always()
+        run: docker compose logs --no-color
+      - name: Detener y eliminar contenedores
+        if: always()
+        run: docker compose down

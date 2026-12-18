@@ -1,0 +1,12 @@
+services:
+  web:
+    image: ${AGENDA_IMAGE:-agendaturnos:local}
+    build: .
+    container_name: agendaturnos
+    ports:
+      - "127.0.0.1:8080:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/verificacion.html || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
